@@ -33,22 +33,6 @@
     }
   },
   {
-    "name": "Mainuan Aparência",
-    "package": "mainuan-aparencia",
-    "repo": "mainuan/mainuan-aparencia",
-    "category": "plasma",
-    "icon": "mainuan-aparencia.png",
-    "iconName": "mainuan-aparencia",
-    "summary": {
-      "en": "Theme, accent color, desktop layouts and wallpapers.",
-      "pt": "Tema, cor de destaque, layouts do ambiente de trabalho e wallpapers."
-    },
-    "description": {
-      "en": "Mainuan Appearance customizes colors, transparency, icons, desktop layout and wallpapers of your Mainuan desktop.",
-      "pt": "O Mainuan Aparência personaliza as cores, a transparência, os ícones, o layout do ambiente de trabalho e os wallpapers da tua Mainuan."
-    }
-  },
-  {
     "name": "Mainuan Webapp Manager",
     "package": "mainuan-webapp-manager",
     "repo": "mainuan/mainuan-webapp-manager",
