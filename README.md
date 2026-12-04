@@ -52,7 +52,6 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 |---|---|---|
 | **Mainuan Kernel Installer** | Sistema | Instala e gere kernels Linux em poucos cliques. |
 | **Mainuan Otimizador** | Sistema | Otimiza e limpa o teu sistema Mainuan. |
-| **Mainuan Aparência** | Plasma | Tema, cor de destaque, layouts do ambiente de trabalho e wallpapers. |
 | **Mainuan Webapp Manager** | Internet | Transforma sites em aplicações de ambiente de trabalho. |
 | **Mainuan AppImage Manager** | Sistema | Gere e integra aplicações AppImage. |
 | **Mainuan GRUB Editor** | Sistema | Edita o menu de arranque GRUB graficamente. |
