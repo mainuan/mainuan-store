@@ -21,7 +21,7 @@ import notifier
 import rootd
 from strings import EN, STRINGS
 
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE, "data")
 DEB_DIR = os.path.join(BASE, "debs")
@@ -43,6 +43,7 @@ UA = {"User-Agent": "MainuanStore/" + APP_VERSION}
 ENV = dict(os.environ, LC_ALL="C")
 PROTECTED = {"mainuan-store"}
 SKIP_SUFFIX = ("-dev", "-dbg", "-dbgsym", "-doc", "-data", "-common", "-l10n", "-locale")
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Za-z0-9]")
 PKEXEC_APT = ["pkexec", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get"]
 APT_OPTS = ["-o", "APT::Status-Fd=1", "-o", "Dpkg::Use-Pty=0", "-o", "Acquire::Languages=none", "-o", "Acquire::Retries=2"]
 APT_USER_DIR = os.path.join(HOME, ".local", "share", "mainuan-store", "apt")
@@ -407,6 +408,53 @@ def start_tray():
         pass
 
 
+class _PtyProc:
+    """Corre um comando num terminal virtual (para o flatpak mostrar a percentagem do progresso)."""
+
+    def __init__(self, cmd):
+        import fcntl
+        import pty
+        import struct
+        import termios
+        self._master, slave = pty.openpty()
+        try:
+            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 110, 0, 0))
+        except OSError:
+            pass
+        env = dict(ENV)
+        env["TERM"] = "xterm"
+        self._p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=slave, stderr=slave, env=env, close_fds=True)
+        os.close(slave)
+        self.stdout = self
+
+    def read1(self, n=512):
+        try:
+            return os.read(self._master, n)
+        except OSError:
+            return b""
+
+    def poll(self):
+        return self._p.poll()
+
+    def wait(self, timeout=None):
+        rc = self._p.wait(timeout)
+        try:
+            os.close(self._master)
+        except OSError:
+            pass
+        return rc
+
+    @property
+    def returncode(self):
+        return self._p.returncode
+
+    def terminate(self):
+        self._p.terminate()
+
+    def kill(self):
+        self._p.kill()
+
+
 class Backend(QObject):
     langChanged = Signal()
     sideChanged = Signal()
@@ -723,6 +771,8 @@ class Backend(QObject):
         try:
             if cmd[:2] == ["pkexec", HELPER]:
                 p = rootd.session.popen(cmd[2:])        # sessão de administrador: sem nova palavra-passe
+            elif mode != "apt" and cmd[:1] == ["flatpak"]:
+                p = _PtyProc(cmd)
             else:
                 p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=ENV)
         except Exception as exc:  # noqa: BLE001
@@ -731,7 +781,7 @@ class Backend(QObject):
             self._procs[key] = p
 
         def handle(raw):
-            line = raw.decode("utf-8", "replace").strip()
+            line = ANSI_RE.sub("", raw.decode("utf-8", "replace")).strip()
             if not line:
                 return
             if mode == "apt" and (line.startswith("dlstatus:") or line.startswith("pmstatus:")):
@@ -749,6 +799,10 @@ class Backend(QObject):
                 found = re.findall(r"(\d{1,3})%", line)
                 if found:
                     pct = min(100, int(found[-1]))
+                    m = re.search(r"\b(\d{1,2})/(\d{1,2})\b", line)        # «Installing 2/3…»: várias partes
+                    if m and 1 <= int(m.group(1)) <= int(m.group(2)) <= 30:
+                        i, n = int(m.group(1)), int(m.group(2))
+                        pct = min(100, ((i - 1) + pct / 100.0) / n * 100.0)
                     cb(pct)
                     if hook:
                         hook(None, "", pct, "")
@@ -1023,6 +1077,8 @@ class Backend(QObject):
         items = []
         cache = self._gh_cache_load()
         for e in self._featured:
+            if e.get("hidden"):          # não aparece em Recomendamos nem em Explorar (continua a receber atualizações)
+                continue
             pkg, version = e.get("package", ""), e.get("version", "")
             repo = e.get("repo", "")
             rel = cache.get(repo, {}) if repo else {}
@@ -1668,15 +1724,16 @@ class Backend(QObject):
         if ok:
             self._apt_refreshed = time.time()
 
-    def collect_updates(self, force=False):
+    def collect_updates(self, force=False, refresh=True):
         """Atualizações disponíveis: APT (inclui sistema e DEBs de repositórios), Flatpak,
         AppImage e firmware. Também usado pelo serviço de notificações (tray.py).
         Nunca pede palavra-passe: atualiza as listas do APT numa pasta do utilizador."""
         items = []
-        try:
-            self._refresh_apt_lists(force)
-        except Exception:  # noqa: BLE001
-            pass
+        if refresh:
+            try:
+                self._refresh_apt_lists(force)
+            except Exception:  # noqa: BLE001
+                pass
         extra = self._apt_user_opts() if self._apt_mode == "user" else []
         rc, out, _ = run(["apt"] + extra + ["list", "--upgradable"], 120)
         for line in out.splitlines():
@@ -1736,6 +1793,12 @@ class Backend(QObject):
     @staticmethod
     def _write_updates_cache(items):
         """Resumo para o serviço de notificações saber o estado atual."""
+        old = 0
+        try:
+            with open(os.path.join(CACHE_DIR, "updates.json"), encoding="utf-8") as f:
+                old = int(json.load(f).get("count", 0))
+        except (OSError, ValueError, TypeError):
+            pass
         try:
             os.makedirs(CACHE_DIR, exist_ok=True)
             data = {"time": int(time.time()), "count": len(items),
@@ -1746,8 +1809,8 @@ class Backend(QObject):
             os.replace(tmp, os.path.join(CACHE_DIR, "updates.json"))
         except OSError:
             pass
-        if not items:
-            notifier.close_saved()          # sem atualizações pendentes: a notificação desaparece
+        if not items or len(items) < old:
+            notifier.close_saved()          # atualizações instaladas: a notificação desaparece já
 
     # ----- detalhes -----
     @Slot("QVariantMap")
@@ -2058,13 +2121,34 @@ class Backend(QObject):
         self._cancel.discard(key)
         self._rm_cancel(key)
         self.opStarted.emit(key, name)
-        cb = lambda pct: self.opProgress.emit(key, max(0, min(100, int(pct))))  # noqa: E731
+        st = {"pct": 0, "real": 0.0}
+        self.opProgress.emit(key, 0)                      # a barra começa em 0 %
+
+        def cb(pct):
+            pct = max(0, min(99, int(pct)))                # 100 % só quando termina
+            st["real"] = time.time()
+            if pct > st["pct"]:
+                st["pct"] = pct
+                self.opProgress.emit(key, pct)
+
+        stop = threading.Event()
+
+        def creep():
+            """Sem percentagem real (ex.: remover), a barra avança devagar até 90 %, para nunca parecer parada."""
+            while not stop.wait(0.6):
+                if time.time() - st["real"] > 2.5 and st["pct"] < 90:
+                    st["pct"] = min(90, st["pct"] + max(1, int((90 - st["pct"]) * 0.06)))
+                    self.opProgress.emit(key, st["pct"])
+        threading.Thread(target=creep, daemon=True).start()
         try:
             ok, msg = fn(cb)
         except Exception as exc:  # noqa: BLE001
             ok, msg = False, str(exc)
+        stop.set()
         if key in self._cancel:
             ok, msg = False, "cancelled"
+        if ok:
+            self.opProgress.emit(key, 100)
         self._cancel.discard(key)
         self._rm_cancel(key)
         self._procs.pop(key, None)
@@ -2072,6 +2156,16 @@ class Backend(QObject):
             self._index = None
         self._refresh_installed()
         self.opFinished.emit(key, ok, msg)
+        if key in ("all", "sel"):
+            self._bg(self._after_change)
+
+    def _after_change(self):
+        """Depois de instalar/atualizar/remover: volta a ver o que falta atualizar. Se já não há
+        atualizações pendentes (ou há menos), a notificação do sistema desaparece logo."""
+        try:
+            self.collect_updates(refresh=False)      # sem apt update: não bloqueia o apt de outra operação
+        except Exception:  # noqa: BLE001
+            pass
 
     @staticmethod
     def _variant_of(it, source):
@@ -2621,7 +2715,7 @@ class Backend(QObject):
     @Slot(str, bool)
     def setFirmwareRemote(self, rid, enabled):
         def fn():
-            rc, _, err = run(["pkexec", "fwupdmgr", "enable-remote" if enabled else "disable-remote", "-y", rid], 120)
+            rc, err = rootd.session.run(["fwupd", "enable-remote" if enabled else "disable-remote", rid], 120)
             return rc == 0, "cancelled" if rc in (126, 127) else (err.strip()[-200:] if rc else "")
         self._simple(fn)
 

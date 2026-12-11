@@ -39,6 +39,6 @@ Se a pasta nao tiver banners, mostra-se apenas o banner "Bem-vindo".
 
 BANNER ATUAL (temporario)
 -------------------------
-00-apps-exclusivas-mainuan.jpg  -> mostra as 10 apps exclusivas Mainuan.
+00-apps-exclusivas-mainuan.jpg  -> mostra as 9 apps exclusivas Mainuan.
 Aparece como 2.o banner (logo a seguir ao "Bem-vindo") e e mostrado de 2026-11-21
 ate 2027-08-30 (inclusive); depois dessa data deixa de aparecer sozinho (ver banners.json).

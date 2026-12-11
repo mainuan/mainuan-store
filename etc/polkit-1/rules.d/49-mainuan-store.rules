@@ -1,0 +1,11 @@
+// Mainuan Store: o helper da loja (que só aceita uma lista fixa de operações, ver helper.py)
+// corre como administrador sem pedir palavra-passe aos utilizadores administradores
+// (grupos sudo/admin/wheel) com sessão local ativa. Os outros utilizadores continuam a ver o pedido.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/share/mainuan-store/helper.py" &&
+        subject.local && subject.active &&
+        (subject.isInGroup("sudo") || subject.isInGroup("admin") || subject.isInGroup("wheel"))) {
+        return polkit.Result.YES;
+    }
+});

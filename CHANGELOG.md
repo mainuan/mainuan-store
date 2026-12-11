@@ -4,6 +4,18 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 
+## [0.9.0] - 2026-12-10
+
+### Alterado
+- **Sem palavra-passe de administrador para nada:** o pacote instala uma regra do polkit (`/etc/polkit-1/rules.d/49-mainuan-store.rules`) que deixa o `helper.py` da loja correr como administrador, sem pedir palavra-passe, aos utilizadores administradores (grupos `sudo`, `admin` ou `wheel`) com sessão local ativa. O `helper.py` continua a aceitar só uma lista fixa de operações. Utilizadores sem grupo de administrador continuam a ver o pedido normal. Também o ativar/desativar repositórios de firmware passa pelo helper.
+- A notificação de novas atualizações desaparece logo que as atualizações são instaladas (ou quando há menos atualizações pendentes).
+- Instalar e remover apps (APT, Flatpak e AppImage) mostra a barra de progresso de 0 a 100 %. O Flatpak usa a percentagem real (com a contagem de partes, ex.: 2/3); onde não há percentagem real, a barra avança estimada e chega a 100 % quando termina.
+- Versão 0.9.0.
+
+### Removido
+- A Mainuan Aparência deixa de aparecer em **Recomendamos** e em **Explorar** (continua a receber atualizações se estiver instalada).
+- O segundo banner passa a mostrar 9 apps exclusivas (sem a Mainuan Aparência).
+
 ## [0.8.0] - 2026-12-09
 
 ### Adicionado

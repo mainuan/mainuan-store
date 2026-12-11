@@ -46,7 +46,8 @@
     "description": {
       "en": "Mainuan Appearance customizes colors, transparency, icons, desktop layout and wallpapers of your Mainuan desktop.",
       "pt": "O Mainuan Aparência personaliza as cores, a transparência, os ícones, o layout do ambiente de trabalho e os wallpapers da tua Mainuan."
-    }
+    },
+    "hidden": true
   },
   {
     "name": "Mainuan Webapp Manager",

@@ -215,7 +215,7 @@ ApplicationWindow {
         function onSourcesReady(data) { win.sourcesData = data }
         function onIndexBuilding(building) { win.indexBuilding = building }
         function onItemState(id, phase, percent) { win.setItem(id, phase, percent) }
-        function onOpStarted(key, name) { win.setOp(key, name, -1) }
+        function onOpStarted(key, name) { win.setOp(key, name, 0) }
         function onOpProgress(key, percent) { if (win.ops[key]) win.setOp(key, win.ops[key].name, percent) }
         function onOpFinished(key, ok, message) {
             if (key.indexOf("file:") === 0 && filePop.info.path && key === "file:" + filePop.info.path) {

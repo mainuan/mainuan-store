@@ -6,6 +6,7 @@ Modos:
   helper.py flatpak <ficheiro-cancelar> <argumentos flatpak>  (instalação system-wide com palavra-passe)
   helper.py <ficheiro> <índice> <yes|no>                      (ativar/desativar fonte APT)
 
+  helper.py fwupd <enable-remote|disable-remote> <id>
   helper.py serve                                  (sessão: recebe pedidos em JSON no stdin; um só pedido de palavra-passe)
   helper.py mirror auto                            (escolhe o repositório Ubuntu mais rápido, com cópia de segurança)
   helper.py selfupdate <ficheiro-cancelar> <ficheiro.deb> [sha256]  (atualiza a própria loja: dpkg -i + apt-get install -f)
@@ -14,16 +15,20 @@ Modos:
   helper.py appimage sync                                     (reaplica a proteção)
 
 Só aceita argumentos de uma lista restrita; recusa tudo o resto."""
+import fcntl
 import hashlib
 import json
 import os
 import pwd
 import re
+import pty
 import shutil
 import signal
 import subprocess
 import sys
+import struct
 import tempfile
+import termios
 import threading
 import time
 import urllib.request
@@ -82,23 +87,57 @@ def valid_cancel(path):
             and not os.path.islink(path))
 
 
-def run_guarded(prog, args, cancel):
+def run_guarded(prog, args, cancel, use_pty=False):
     env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "DEBIAN_FRONTEND": "noninteractive",
            "HOME": "/root", "LANG": "C.UTF-8"}
-    p = subprocess.Popen([prog] + args, env=env)
-    while True:
+    master = pump = None
+    if use_pty:
+        # terminal virtual: o flatpak só mostra a percentagem do progresso quando a saída é um terminal
+        master, slave = pty.openpty()
         try:
-            return p.wait(timeout=0.3)
-        except subprocess.TimeoutExpired:
+            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 110, 0, 0))
+        except OSError:
             pass
-        if os.path.exists(cancel):
-            p.send_signal(signal.SIGINT)
+        env["TERM"] = "xterm"
+        p = subprocess.Popen([prog] + args, env=env, stdin=subprocess.DEVNULL, stdout=slave, stderr=slave,
+                             close_fds=True)
+        os.close(slave)
+
+        def forward():
+            while True:
+                try:
+                    data = os.read(master, 4096)
+                except OSError:
+                    break
+                if not data:
+                    break
+                sys.stdout.buffer.write(data)
+                sys.stdout.buffer.flush()
+        pump = threading.Thread(target=forward, daemon=True)
+        pump.start()
+    else:
+        p = subprocess.Popen([prog] + args, env=env)
+    try:
+        while True:
             try:
-                p.wait(timeout=20)
+                return p.wait(timeout=0.3)
             except subprocess.TimeoutExpired:
-                p.terminate()
-                p.wait(timeout=10)
-            return 130
+                pass
+            if os.path.exists(cancel):
+                p.send_signal(signal.SIGINT)
+                try:
+                    p.wait(timeout=20)
+                except subprocess.TimeoutExpired:
+                    p.terminate()
+                    p.wait(timeout=10)
+                return 130
+    finally:
+        if pump is not None:
+            pump.join(2)
+            try:
+                os.close(master)
+            except OSError:
+                pass
 
 
 def toggle_main(argv):
@@ -496,6 +535,16 @@ def self_update(argv):
         shutil.rmtree(work, ignore_errors=True)
 
 
+FW_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$")
+
+
+def fwupd_main(argv):
+    """Ativar/desativar um repositório de firmware (fwupd) sem pedir palavra-passe."""
+    if len(argv) != 2 or argv[0] not in ("enable-remote", "disable-remote") or not FW_RE.match(argv[1]):
+        return 2
+    return subprocess.run(["/usr/bin/fwupdmgr", argv[0], "-y", argv[1]], timeout=120).returncode
+
+
 def main():
     argv = sys.argv[1:]
     if argv and argv[0] == "appimage":
@@ -504,6 +553,8 @@ def main():
         return self_update(argv[1:])
     if argv and argv[0] == "serve":
         return serve()
+    if argv and argv[0] == "fwupd":
+        return fwupd_main(argv[1:])
     if argv and argv[0] == "mirror":
         return fast_mirror(argv[1:])
     if argv and argv[0] in ("apt", "flatpak"):
@@ -512,7 +563,7 @@ def main():
         args = argv[2:]
         if argv[0] == "apt":
             return run_guarded("/usr/bin/apt-get", args, argv[1]) if valid_apt(args) else 2
-        return run_guarded("/usr/bin/flatpak", args, argv[1]) if valid_flatpak(args) else 2
+        return run_guarded("/usr/bin/flatpak", args, argv[1], use_pty=True) if valid_flatpak(args) else 2
     return toggle_main(argv)
 
 

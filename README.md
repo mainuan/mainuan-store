@@ -4,7 +4,7 @@
 
 # MAINUAN STORE
 
-![Versão](https://img.shields.io/badge/versão-0.8.0-0fb5c4)
+![Versão](https://img.shields.io/badge/versão-0.9.0-0fb5c4)
 ![Licença](https://img.shields.io/badge/licença-GPL--3.0--or--later-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-lightgrey)
 ![Idiomas](https://img.shields.io/badge/idiomas-PT%20%7C%20BR%20%7C%20EN%20%7C%20FR%20%7C%20ES-0fb5c4)
@@ -27,11 +27,16 @@ Centro de software gráfico da distribuição **Mainuan**. Instala, atualiza e r
 
 ## Funcionalidades
 
-- **Início:** banner de boas-vindas e banners rotativos (a cada 7 segundos), aplicações **Feito para o Mainuan**, aplicações por categoria e o **Ranking de Transferências**.
-- **Explorar:** catálogo com **42 aplicações** em 13 categorias (Acessibilidade, Desenvolvimento, Educação, Escritório, Extensões de aplicações, Extensões do Plasma, Fontes, Gráficos, Internet, Jogos, Multimédia, Sistema e Utilitários), mais pesquisa em **APT, Flatpak e AppImage**.
-- **Várias fontes por aplicação:** cada aplicação mostra se está disponível em APT, Flatpak ou AppImage. Escolhes a **fonte padrão** e podes instalar de outra quando quiseres.
-- **Instaladas:** vê e remove o que tens instalado.
-- **Atualizações:** atualiza tudo com um clique (APT, Flatpak, AppImage e, se tiveres o `fwupd` instalado, firmware).
+- **Pesquisa e instalação** em APT, Flatpak e AppImage, na mesma lista.
+- **Instalar ficheiros** `.deb` e `.AppImage` com duplo clique.
+- **Recomendamos**: as 9 apps exclusivas Mainuan.
+- **Em Destaque**: as apps mais descarregadas (Flatpak, APT, AppImage), com base no ranking global do Flathub.
+- **Início por categorias**, com 6 apps em cada; ao clicar na categoria aparecem todas.
+- **Atualizações** de APT, Flatpak, AppImage e das apps Mainuan (pelas releases do GitHub), com notificação no sistema logo no arranque.
+- **Procurar atualizações sem palavra-passe**, com mensagem de progresso.
+- **Sem palavra-passe de administrador** para os utilizadores administradores (regra do polkit).
+- **Barra de progresso** de 0 a 100 % ao instalar e remover apps.
+- **Repositório oficial mais rápido** (automático, com cópia de segurança; pode desligar-se em Definições).
 - **A própria loja atualiza-se** quando há uma nova release em [github.com/mainuan/mainuan-store](https://github.com/mainuan/mainuan-store).
 - **Avisos de atualizações:** ícone na área de notificações com o número de atualizações disponíveis (pode ser desativado nas Definições).
 - **AppImage:** instala um ficheiro AppImage escolhendo-o ou **arrastando-o para a janela**, integra-o no menu e atualiza-o a partir de um URL do GitHub, GitLab, Codeberg ou ligação direta.
@@ -52,7 +57,6 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 |---|---|---|
 | **Mainuan Kernel Installer** | Sistema | Instala e gere kernels Linux em poucos cliques. |
 | **Mainuan Otimizador** | Sistema | Otimiza e limpa o teu sistema Mainuan. |
-| **Mainuan Aparência** | Plasma | Tema, cor de destaque, layouts do ambiente de trabalho e wallpapers. |
 | **Mainuan Webapp Manager** | Internet | Transforma sites em aplicações de ambiente de trabalho. |
 | **Mainuan AppImage Manager** | Sistema | Gere e integra aplicações AppImage. |
 | **Mainuan GRUB Editor** | Sistema | Edita o menu de arranque GRUB graficamente. |
@@ -73,7 +77,7 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 Descarrega o ficheiro `.deb` mais recente na página de [Releases](../../releases) e instala:
 
 ```bash
-sudo apt install ./mainuan-store_0.8.0_all.deb
+sudo apt install ./mainuan-store_0.9.0_all.deb
 ```
 
 Depois abre **Mainuan Store** no menu de aplicações, ou executa no terminal:
@@ -87,7 +91,7 @@ mainuan-store
 ```bash
 git clone https://github.com/mainuan/mainuan-store.git
 cd mainuan-store
-dpkg-deb --root-owner-group --build package mainuan-store_0.8.0_all.deb
+dpkg-deb --root-owner-group --build package mainuan-store_0.9.0_all.deb
 ```
 
 ## Estrutura do projeto
@@ -121,6 +125,18 @@ Distribuído sob a licença **GPL-3.0 ou posterior**. Vê o ficheiro [LICENSE](L
 ## Autor
 
 **David Caixinha** — tugatechlabDC
+
+## [0.9.0] - 2026-12-10
+
+### Alterado
+- **Sem palavra-passe de administrador para nada:** o pacote instala uma regra do polkit (`/etc/polkit-1/rules.d/49-mainuan-store.rules`) que deixa o `helper.py` da loja correr como administrador, sem pedir palavra-passe, aos utilizadores administradores (grupos `sudo`, `admin` ou `wheel`) com sessão local ativa. O `helper.py` continua a aceitar só uma lista fixa de operações. Utilizadores sem grupo de administrador continuam a ver o pedido normal. Também o ativar/desativar repositórios de firmware passa pelo helper.
+- A notificação de novas atualizações desaparece logo que as atualizações são instaladas (ou quando há menos atualizações pendentes).
+- Instalar e remover apps (APT, Flatpak e AppImage) mostra a barra de progresso de 0 a 100 %. O Flatpak usa a percentagem real (com a contagem de partes, ex.: 2/3); onde não há percentagem real, a barra avança estimada e chega a 100 % quando termina.
+- Versão 0.9.0.
+
+### Removido
+- A Mainuan Aparência deixa de aparecer em **Recomendamos** e em **Explorar** (continua a receber atualizações se estiver instalada).
+- O segundo banner passa a mostrar 9 apps exclusivas (sem a Mainuan Aparência).
 
 ## [0.8.0] - 2026-12-09
 
