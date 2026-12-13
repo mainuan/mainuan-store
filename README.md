@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="src/usr/share/mainuan-store/assets/logo.png" width="128" alt="Mainuan Store Icon"/>
+<img src="usr/share/mainuan-store/assets/logo.png" width="128" alt="Mainuan Store Icon"/>
 
 # MAINUAN STORE
 
-![Versão](https://img.shields.io/badge/versão-0.9.0-0fb5c4)
+![Versão](https://img.shields.io/badge/versão-0.10.0-0fb5c4)
 ![Licença](https://img.shields.io/badge/licença-GPL--3.0--or--later-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-lightgrey)
 ![Idiomas](https://img.shields.io/badge/idiomas-PT%20%7C%20BR%20%7C%20EN%20%7C%20FR%20%7C%20ES-0fb5c4)
@@ -77,7 +77,7 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 Descarrega o ficheiro `.deb` mais recente na página de [Releases](../../releases) e instala:
 
 ```bash
-sudo apt install ./mainuan-store_0.9.0_all.deb
+sudo apt install ./mainuan-store_0.10.0_all.deb
 ```
 
 Depois abre **Mainuan Store** no menu de aplicações, ou executa no terminal:
@@ -91,24 +91,25 @@ mainuan-store
 ```bash
 git clone https://github.com/mainuan/mainuan-store.git
 cd mainuan-store
-dpkg-deb --root-owner-group --build package mainuan-store_0.9.0_all.deb
+mkdir -p ../mainuan-store-pkg
+cp -a DEBIAN etc usr ../mainuan-store-pkg/
+dpkg-deb --root-owner-group --build ../mainuan-store-pkg mainuan-store_0.10.0_all.deb
 ```
 
 ## Estrutura do projeto
 
 ```text
 mainuan-store/
-├── package/
-│   ├── DEBIAN/              # control, postinst, postrm
-│   ├── etc/xdg/autostart/   # avisos de atualizações no arranque
-│   └── usr/
-│       ├── bin/             # mainuan-store e mainuan-store-tray
-│       └── share/
-│           ├── applications/, doc/, icons/
-│           └── mainuan-store/   # código Python (main, backend, helper, tray, appimage_core, strings),
-│                                # interface QML, dados (apps.json, catalog.json), banners e imagens
+├── DEBIAN/                  # control, postinst, postrm
+├── etc/polkit-1/rules.d/    # regra do polkit do helper.py
+├── usr/
+│   ├── bin/                 # mainuan-store e mainuan-store-tray
+│   ├── lib/systemd/user/    # temporizador e serviço da verificação de atualizações
+│   └── share/
+│       ├── applications/, doc/, icons/
+│       └── mainuan-store/   # código Python (main, backend, helper, tray, appimage_core, strings),
+│                            # interface QML, dados (apps.json, catalog.json), banners e imagens
 ├── assets/screenshots/
-├── .github/workflows/       # compilação automática do pacote
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -116,7 +117,11 @@ mainuan-store/
 
 ## Banners de publicidade
 
-Para mostrar um banner no Início basta colocar a imagem (1920 × 384 px, JPG, PNG ou WEBP) em `package/usr/share/mainuan-store/banners/`, compilar o pacote e atualizar a app. Vê as instruções completas em [`LEIA-ME.txt`](package/usr/share/mainuan-store/banners/LEIA-ME.txt).
+Para mostrar um banner no Início basta colocar a imagem (1920 × 384 px, JPG, PNG ou WEBP) em `usr/share/mainuan-store/banners/`, compilar o pacote e atualizar a app. Vê as instruções completas em [`LEIA-ME.txt`](usr/share/mainuan-store/banners/LEIA-ME.txt).
+
+## Aviso de atualizações
+
+O `mainuan-store-updates.timer` (unidade de utilizador do systemd, ligada a `graphical-session.target`) corre `mainuan-store-tray` 5 minutos após o início da sessão e depois a cada 3 horas. Sem atualizações, termina de imediato; com atualizações, mostra a notificação e o ícone na bandeja até ficarem instaladas. Para o desligar: `systemctl --user disable --now mainuan-store-updates.timer`, ou desmarcar o aviso nas Definições da loja.
 
 ## Licença
 
@@ -125,6 +130,18 @@ Distribuído sob a licença **GPL-3.0 ou posterior**. Vê o ficheiro [LICENSE](L
 ## Autor
 
 **David Caixinha** — tugatechlabDC
+
+## [0.10.0] - 2026-12-13
+
+### Alterado
+- **A bandeja só existe enquanto há atualizações:** a verificação passa a ser um temporizador de utilizador do systemd (`mainuan-store-updates.timer`), 5 minutos após o início da sessão e depois a cada 3 horas. Sem atualizações, o processo termina logo (cerca de 0,3 s, sem carregar o Qt); com atualizações, o ícone aparece e sai sozinho quando ficam todas instaladas.
+- A verificação em segundo plano usa as listas do APT do sistema (atualizadas pelo `apt-daily`) em vez de correr `apt-get update` a cada 3 horas na pasta do utilizador. Abrir a loja ou **Procurar atualizações** continua a atualizar as listas na hora.
+- O clique na notificação chega por D-Bus (QtDBus) em vez de um processo `gdbus monitor` filho, e a bandeja deixa de verificar o ícone a cada 20 segundos: parada, não acorda o processador.
+- **Sair** na bandeja desliga o temporizador até ao próximo início de sessão.
+- Versão 0.10.0.
+
+### Removido
+- O arranque automático `/etc/xdg/autostart/mainuan-store-updates.desktop` (substituído pelo temporizador).
 
 ## [0.9.0] - 2026-12-10
 

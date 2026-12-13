@@ -76,8 +76,3 @@ def close_saved():
     except OSError:
         pass
 
-
-def parse_action(line, wanted):
-    """True se a linha do `gdbus monitor` for a ação `default` da notificação `wanted`."""
-    m = re.search(r"ActionInvoked \(uint32 (\d+), '([^']*)'\)", line)
-    return bool(m) and int(m.group(1)) == wanted and m.group(2) == "default"

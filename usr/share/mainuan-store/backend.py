@@ -400,11 +400,11 @@ def read_flatpak_xml(path):
 
 
 def start_tray():
-    """Arranca (se ainda não estiver a correr) o serviço que avisa de atualizações."""
+    """Garante o temporizador que procura atualizações (parado por «Parar avisos de atualizações»)."""
     try:
-        subprocess.Popen(["mainuan-store-tray"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         stdin=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
+        subprocess.run(["systemctl", "--user", "start", "mainuan-store-updates.timer"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=10)
+    except (OSError, subprocess.SubprocessError):
         pass
 
 
