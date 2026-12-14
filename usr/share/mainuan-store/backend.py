@@ -640,6 +640,14 @@ class Backend(QObject):
     def defaultSource(self):
         return self._default
 
+    @Slot(str, result=bool)
+    def hasIcon(self, name):
+        """O fornecedor de ícones encontra este (pelo caminho ou pelo tema, com o recuo do Qt nos
+        nomes com hífen); evita pedir-lhe um que falta."""
+        # só a janela o usa: a verificação em segundo plano não carrega o QtGui
+        from PySide6.QtGui import QIcon
+        return os.path.isabs(name) or not QIcon.fromTheme(name).isNull()
+
     @Property(bool, notify=sideChanged)
     def sideExpanded(self):
         return self._side

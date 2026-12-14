@@ -30,6 +30,6 @@ Item {
         asynchronous: true
         sourceSize: Qt.size(r.size * 2, r.size * 2)
         source: !r.app ? "" : (r.app.iconFile ? "file://" + r.app.iconFile
-                               : (r.app.iconName ? "image://icon/" + r.app.iconName : ""))
+                               : (r.app.iconName && B.hasIcon(r.app.iconName) ? "image://icon/" + r.app.iconName : ""))
     }
 }
