@@ -21,7 +21,7 @@ import notifier
 import rootd
 from strings import EN, STRINGS
 
-APP_VERSION = "0.10.0"
+APP_VERSION = "0.10.1"
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE, "data")
 DEB_DIR = os.path.join(BASE, "debs")
@@ -406,6 +406,7 @@ def set_update_notices(on):
     else:
         QProcess.startDetached("systemctl", ["--user", "stop", "mainuan-store-updates.timer",
                                              "mainuan-store-updates.service"])
+        notifier.close_saved()
 
 
 class _PtyProc:
