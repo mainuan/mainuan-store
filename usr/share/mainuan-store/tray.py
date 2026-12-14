@@ -1,15 +1,14 @@
 """Mainuan Store - avisos de atualizações (ícone na área de notificações).
 
 Arranca pelo temporizador de utilizador mainuan-store-updates.timer (5 min depois do início da
-sessão gráfica e 3 h depois de cada verificação). Procura atualizações de APT/sistema, Flatpak,
-firmware e AppImage sem interface gráfica; só quando há atualizações carrega o Qt, mostra a
-notificação e fica com um ícone com o número de atualizações. Sem atualizações, termina.
+sessão gráfica e 3 h depois de cada verificação). Procura atualizações de APT/sistema, Flatpak e
+AppImage sem interface gráfica; só quando há atualizações abre a bandeja, mostra a notificação e
+fica com um ícone com o número de atualizações. Sem atualizações, termina.
 Ao clicar no ícone (ou na notificação) abre a Mainuan Store no menu Atualizações.
 """
 import json
 import os
 import socket
-import subprocess
 import sys
 import threading
 import time
@@ -43,13 +42,13 @@ def online():
     return False
 
 
-def collect(backend):
+def collect(backend, refresh=False):
     """Lista de atualizações; None se não houver rede ou a verificação falhar.
-    Usa as listas do APT do sistema (o apt-daily.timer atualiza-as todos os dias)."""
+    Sem refresh, usa as listas do APT do sistema (o apt-daily.timer atualiza-as todos os dias)."""
     try:
         if not online():
             return None
-        return backend.collect_updates(refresh=False)
+        return backend.collect_updates(refresh=refresh)
     except Exception:  # noqa: BLE001
         return None
 
@@ -109,7 +108,9 @@ def run_tray(backend, items):
         return icon
 
     def open_store():
-        QProcess.startDetached("mainuan-store", ["--page", "updates"])
+        # Num scope próprio: ao terminar, o serviço da bandeja não leva consigo a loja nem o que ela abriu.
+        QProcess.startDetached("systemd-run", ["--user", "--scope", "--slice=app.slice", "--quiet", "--",
+                                               "mainuan-store", "--page", "updates"])
 
     class Tray(QObject):
         resultReady = Signal(list)
@@ -124,7 +125,7 @@ def run_tray(backend, items):
             self.tray.messageClicked.connect(open_store)
             self.menu = QMenu()
             self.menu.addAction(tr("tray_open")).triggered.connect(open_store)
-            self.menu.addAction(tr("tray_check")).triggered.connect(self.check)
+            self.menu.addAction(tr("tray_check")).triggered.connect(lambda: self.check(refresh=True))
             self.menu.addSeparator()
             self.menu.addAction(tr("tray_quit")).triggered.connect(self.stop)
             self.tray.setContextMenu(self.menu)
@@ -141,13 +142,13 @@ def run_tray(backend, items):
             self.watch.directoryChanged.connect(self.load_cache)
             self._cache_mtime = os.path.getmtime(UPDATES) if os.path.exists(UPDATES) else 0
 
-        def check(self):
+        def check(self, refresh=False):
             if self.checking:
                 return
             self.checking = True
 
             def job():
-                found = collect(self.backend)
+                found = collect(self.backend, refresh)
                 self.checking = False
                 if found is not None:
                     self.resultReady.emit(found)
@@ -198,7 +199,7 @@ def run_tray(backend, items):
 
         def stop(self):
             """«Parar avisos de atualizações»: até ao fim desta sessão."""
-            subprocess.run(["systemctl", "--user", "stop", TIMER], check=False, timeout=10)
+            QProcess.startDetached("systemctl", ["--user", "stop", TIMER])
             self.app.quit()
 
     app = QApplication(sys.argv)
