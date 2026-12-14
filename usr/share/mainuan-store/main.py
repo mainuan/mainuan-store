@@ -4,8 +4,8 @@ import sys
 
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
 
-from PySide6.QtCore import (Property, QBuffer, QByteArray, QIODevice, QObject, QSize, Qt, QTimer,
-                            QUrl, Signal)
+from PySide6.QtCore import (Property, QBuffer, QByteArray, QFileSystemWatcher, QIODevice, QObject, QSize,
+                            Qt, QTimer, QUrl, Signal)
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtGui import (QGuiApplication, QIcon, QImage, QImageReader, QPalette, QPixmap)
 from PySide6.QtQml import QQmlApplicationEngine
@@ -265,11 +265,6 @@ def main():
             theme.set_accent(v)          # as cores da app seguem a cor do sistema
             app.setWindowIcon(QIcon(iconcolor.svg_path(v)))
             iconcolor.apply_user_icons(v)
-    icon_timer = QTimer()
-    icon_timer.setInterval(15000)
-    icon_timer.timeout.connect(sync_icon)
-    icon_timer.start()
-
     theme = ThemeObject(system_is_dark(app), iconcolor.detect())
 
     def refresh_theme(*_args):
@@ -283,11 +278,6 @@ def main():
         app.paletteChanged.connect(refresh_theme)
     except AttributeError:
         pass
-    # rede de segurança: plataformas onde nenhum sinal chega
-    poll = QTimer()
-    poll.setInterval(3000)
-    poll.timeout.connect(refresh_theme)
-    poll.start()
 
     if send_to_running(start, page):
         return
@@ -313,6 +303,25 @@ def main():
         else:
             conn.readyRead.connect(read)
     server.newConnection.connect(on_connection)
+
+    # cor do ícone: o KDE (kdeglobals) e o dconf do GNOME gravam por substituição atómica, que só
+    # a pasta vigiada apanha; o ficheiro que força a cor pode ser editado no sítio
+    config = os.path.dirname(iconcolor.KDEGLOBALS)
+    watched = [config, os.path.join(config, "dconf"), os.path.dirname(iconcolor.OVERRIDE), iconcolor.OVERRIDE]
+    config_watch = QFileSystemWatcher([p for p in watched if os.path.exists(p)])
+
+    def sync_watched():
+        sync_icon()
+        missing = [p for p in watched if os.path.exists(p) and p not in config_watch.files()
+                   and p not in config_watch.directories()]
+        if missing:
+            config_watch.addPaths(missing)
+    settle = QTimer()
+    settle.setSingleShot(True)
+    settle.setInterval(300)
+    settle.timeout.connect(sync_watched)
+    config_watch.directoryChanged.connect(settle.start)
+    config_watch.fileChanged.connect(settle.start)
     engine = QQmlApplicationEngine()
     provider = IconProvider()
     engine.addImageProvider("icon", provider)

@@ -191,8 +191,6 @@ ApplicationWindow {
         win.raise()
         win.requestActivate()
     }
-    // o idioma da app acompanha o idioma do sistema
-    Timer { interval: 5000; running: true; repeat: true; onTriggered: B.syncLang() }
 
     Loader { id: picker; source: "FilePicker.qml" }
     Connections {

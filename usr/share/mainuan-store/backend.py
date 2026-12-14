@@ -638,14 +638,6 @@ class Backend(QObject):
     def defaultSource(self):
         return self._default
 
-    @Slot()
-    def syncLang(self):
-        """O idioma da app acompanha sempre o idioma do sistema."""
-        code = detect_lang()
-        if code != self._lang:
-            self._lang = code
-            self.langChanged.emit()
-
     @Property(bool, notify=sideChanged)
     def sideExpanded(self):
         return self._side
