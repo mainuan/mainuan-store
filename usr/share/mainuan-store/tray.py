@@ -77,8 +77,9 @@ def clear_notice():
 
 def run_tray(backend, items):
     """Ícone e notificação enquanto houver atualizações; termina quando acabam."""
-    from PySide6.QtCore import SLOT, QDir, QFileSystemWatcher, QLockFile, QObject, QProcess, QRectF, Qt, QTimer, Signal, Slot
-    from PySide6.QtDBus import QDBusConnection
+    import dbus
+    from dbus.mainloop.glib import DBusGMainLoop
+    from PySide6.QtCore import QDir, QFileSystemWatcher, QLockFile, QObject, QProcess, QRectF, Qt, QTimer, Signal
     from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen
     from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
@@ -134,9 +135,10 @@ def run_tray(backend, items):
             self.timer.setInterval(INTERVAL_MS)
             self.timer.timeout.connect(self.check)
             self.timer.start()
-            # clique na notificação do sistema -> abrir a loja nas atualizações
-            QDBusConnection.sessionBus().connect("", notifier.PATH, notifier.DEST, "ActionInvoked",
-                                                 self, SLOT("on_action(uint,QString)"))
+            # clique na notificação: o Plasma só o envia à ligação que a criou (ver notify())
+            DBusGMainLoop(set_as_default=True)
+            self.bus = dbus.SessionBus()
+            self.bus.add_signal_receiver(self.on_action, "ActionInvoked", notifier.DEST, path=notifier.PATH)
             # a loja (janela) atualiza este ficheiro quando procura/aplica atualizações
             self.watch = QFileSystemWatcher([be.CACHE_DIR])
             self.watch.directoryChanged.connect(self.load_cache)
@@ -182,12 +184,23 @@ def run_tray(backend, items):
             if notify and any(i not in old for i in ids):
                 names = [i.get("name", "") for i in found][:4]
                 body = ", ".join(names) + ("…" if n > 4 else "")
-                if not notifier.show(title, body, tr("tray_open")):
+                if not self.notify(title, body):
                     self.tray.showMessage(title, body, make_icon(n), 15000)
             if notify or not old:
                 save_notified(ids)
 
-        @Slot("uint", str)
+        def notify(self, title, body):
+            """Mostra (ou substitui) a notificação pela ligação de self.bus. Devolve o id ou 0."""
+            try:
+                server = self.bus.get_object(notifier.DEST, notifier.PATH, introspect=False)
+                nid = int(server.Notify("Mainuan Store", notifier.load_id(), "mainuan-store", title, body,
+                                        ["default", tr("tray_open")], {"desktop-entry": "mainuan-store"}, 0,
+                                        dbus_interface=notifier.DEST, signature="susssasa{sv}i", timeout=8))
+            except dbus.DBusException:
+                return 0
+            notifier.save_id(nid)
+            return nid
+
         def on_action(self, nid, action):
             if action == "default" and nid == notifier.load_id():
                 open_store()
@@ -200,6 +213,7 @@ def run_tray(backend, items):
         def stop(self):
             """«Parar avisos de atualizações»: até ao fim desta sessão."""
             QProcess.startDetached("systemctl", ["--user", "stop", TIMER])
+            notifier.close_saved()
             self.app.quit()
 
     app = QApplication(sys.argv)

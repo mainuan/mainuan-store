@@ -4,6 +4,12 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 
+## [0.10.1] - 2026-12-14
+
+### Corrigido
+- Clicar na notificação de atualizações volta a abrir a loja na página **Atualizações**. O Plasma só entrega o clique à ligação D-Bus que criou a notificação; a bandeja passa a criá-la e a ouvir o clique pela mesma ligação (`python3-dbus`).
+- Versão 0.10.1.
+
 ## [0.10.0] - 2026-12-13
 
 ### Alterado

@@ -4,7 +4,7 @@
 
 # MAINUAN STORE
 
-![Versão](https://img.shields.io/badge/versão-0.10.0-0fb5c4)
+![Versão](https://img.shields.io/badge/versão-0.10.1-0fb5c4)
 ![Licença](https://img.shields.io/badge/licença-GPL--3.0--or--later-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-lightgrey)
 ![Idiomas](https://img.shields.io/badge/idiomas-PT%20%7C%20BR%20%7C%20EN%20%7C%20FR%20%7C%20ES-0fb5c4)
@@ -69,7 +69,7 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 
 - Distribuição baseada em **Debian/Ubuntu** (APT e `dpkg`) com **polkit** (`pkexec`)
 - Python 3.10 ou superior
-- PySide6 (`python3-pyside6.*`), `libqt6svg6` e os módulos QML do Qt 6 (Quick, Controls, Layouts, Window e Dialogs)
+- PySide6 (`python3-pyside6.*`), `python3-dbus`, `libqt6svg6` e os módulos QML do Qt 6 (Quick, Controls, Layouts, Window e Dialogs)
 - Recomendados: `flatpak`, `fwupd`, `python3-yaml`, `libfuse2t64` (ou `libfuse2`) e `desktop-file-utils`
 
 ## Instalação
@@ -77,7 +77,7 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 Descarrega o ficheiro `.deb` mais recente na página de [Releases](../../releases) e instala:
 
 ```bash
-sudo apt install ./mainuan-store_0.10.0_all.deb
+sudo apt install ./mainuan-store_0.10.1_all.deb
 ```
 
 Depois abre **Mainuan Store** no menu de aplicações, ou executa no terminal:
@@ -94,7 +94,7 @@ cd mainuan-store
 stage=$(mktemp -d)
 cp -a DEBIAN etc usr "$stage"/
 find "$stage" -name __pycache__ -prune -exec rm -rf {} +
-dpkg-deb --root-owner-group --build "$stage" mainuan-store_0.10.0_all.deb
+dpkg-deb --root-owner-group --build "$stage" mainuan-store_0.10.1_all.deb
 rm -rf "$stage"
 ```
 
@@ -132,6 +132,12 @@ Distribuído sob a licença **GPL-3.0 ou posterior**. Vê o ficheiro [LICENSE](L
 ## Autor
 
 **David Caixinha** — tugatechlabDC
+
+## [0.10.1] - 2026-12-14
+
+### Corrigido
+- Clicar na notificação de atualizações volta a abrir a loja na página **Atualizações**. O Plasma só entrega o clique à ligação D-Bus que criou a notificação; a bandeja passa a criá-la e a ouvir o clique pela mesma ligação (`python3-dbus`).
+- Versão 0.10.1.
 
 ## [0.10.0] - 2026-12-13
 
