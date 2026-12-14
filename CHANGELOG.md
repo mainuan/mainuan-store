@@ -4,6 +4,20 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 
+## [0.10.0] - 2026-12-13
+
+### Alterado
+- **A bandeja só existe enquanto há atualizações:** a verificação passa a ser um temporizador de utilizador do systemd (`mainuan-store-updates.timer`), 5 minutos após o início da sessão e depois a cada 3 horas. Sem atualizações, o processo termina logo (cerca de 0,3 s, sem abrir a bandeja nem a interface); com atualizações, o ícone aparece e sai sozinho quando ficam todas instaladas.
+- A verificação em segundo plano usa as listas do APT do sistema (atualizadas pelo `apt-daily`) em vez de correr `apt-get update` a cada 3 horas na pasta do utilizador. Abrir a loja ou **Procurar atualizações** continua a atualizar as listas na hora.
+- O clique na notificação chega por D-Bus (QtDBus) em vez de um processo `gdbus monitor` filho, e a bandeja deixa de verificar o ícone a cada 20 segundos: parada, não acorda o processador.
+- **Parar avisos de atualizações** na bandeja desliga o temporizador até ao próximo início de sessão; desmarcar o aviso nas Definições desliga-o de vez e fecha já a bandeja visível.
+- A loja aberta a partir da bandeja corre num scope próprio do systemd: a bandeja pode terminar sem fechar a loja nem as apps abertas por ela.
+- **Procurar atualizações agora**, no menu da bandeja, atualiza as listas do APT antes de procurar.
+- Versão 0.10.0.
+
+### Removido
+- O arranque automático `/etc/xdg/autostart/mainuan-store-updates.desktop` (substituído pelo temporizador).
+
 ## [0.9.0] - 2026-12-10
 
 ### Alterado

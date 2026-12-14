@@ -13,7 +13,7 @@ from PySide6.QtQuick import QQuickImageProvider
 
 import iconcolor
 import rootd
-from backend import Backend, clear_cache, start_tray
+from backend import Backend, clear_cache
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(BASE, "assets")
@@ -324,8 +324,6 @@ def main():
         sys.exit(1)
     QTimer.singleShot(800, backend.startSession)    # palavra-passe de administrador uma só vez; verifica atualizações
     app.aboutToQuit.connect(rootd.session.stop)     # ao fechar a loja termina a sessão de administrador
-    if backend.notifyUpdates:
-        QTimer.singleShot(4000, start_tray)   # garante o serviço de avisos de atualizações
     sys.exit(app.exec())
 
 

@@ -14,14 +14,14 @@ import urllib.request
 from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
-from PySide6.QtCore import Property, QObject, QSettings, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QSettings, QUrl, Signal, Slot
 
 import appimage_core as AI
 import notifier
 import rootd
 from strings import EN, STRINGS
 
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.10.0"
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE, "data")
 DEB_DIR = os.path.join(BASE, "debs")
@@ -399,13 +399,13 @@ def read_flatpak_xml(path):
                 el.clear()
 
 
-def start_tray():
-    """Arranca (se ainda não estiver a correr) o serviço que avisa de atualizações."""
-    try:
-        subprocess.Popen(["mainuan-store-tray"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         stdin=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
-        pass
+def set_update_notices(on):
+    """Liga ou desliga já, nesta sessão, a verificação em segundo plano (e a bandeja que estiver visível)."""
+    if on:
+        QProcess.startDetached("systemctl", ["--user", "start", "mainuan-store-updates.timer"])
+    else:
+        QProcess.startDetached("systemctl", ["--user", "stop", "mainuan-store-updates.timer",
+                                             "mainuan-store-updates.service"])
 
 
 class _PtyProc:
@@ -605,8 +605,7 @@ class Backend(QObject):
         self._settings.setValue("notifyUpdates", bool(on))
         self._settings.sync()
         self.prefsChanged.emit()
-        if on:
-            start_tray()
+        set_update_notices(on)
 
     @Property(bool, notify=prefsChanged)
     def fastMirror(self):
@@ -677,7 +676,8 @@ class Backend(QObject):
         """Fecha a loja e volta a abri-la (depois de se atualizar a si própria)."""
         notifier.close_saved()
         try:
-            subprocess.Popen(["sh", "-c", "pkill -f mainuan-store-tray >/dev/null 2>&1; sleep 1.5; exec mainuan-store"],
+            # A bandeja visível volta a arrancar com o código novo.
+            subprocess.Popen(["sh", "-c", "systemctl --user try-restart mainuan-store-updates.service; sleep 1.5; exec mainuan-store"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                              start_new_session=True)
         except OSError:
