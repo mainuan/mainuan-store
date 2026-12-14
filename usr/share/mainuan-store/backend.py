@@ -63,8 +63,10 @@ SELF_APP = {"name": "Mainuan Store", "package": "mainuan-store", "repo": "mainua
 
 def clear_cache():
     """Limpa a cache da loja (catálogos, releases, feeds, traduções, transferências parciais).
-    Mantém só o estado das notificações; a loja volta a obter tudo de novo ao abrir."""
-    keep = {"notified.json", "notify-id", "updates.json", "errors.log", "icon-variant"}
+    Mantém o estado (notificação, atualizações pendentes, erros, cor do ícone); a loja volta a
+    obter tudo de novo ao abrir."""
+    keep = {"mainuan-store-notified.json", "mainuan-store-notify-id", "updates.json", "errors.log",
+            "icon-variant"}
     try:
         names = os.listdir(CACHE_DIR)
     except OSError:

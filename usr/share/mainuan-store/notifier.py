@@ -10,7 +10,9 @@ import shutil
 import subprocess
 
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "mainuan-store")
-ID_FILE = os.path.join(CACHE_DIR, "notify-id")
+# Fica em XDG_RUNTIME_DIR, que termina com a sessão: os ids das notificações recomeçam em cada
+# sessão, e um id antigo fecharia a notificação de outro programa.
+ID_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or CACHE_DIR, "mainuan-store-notify-id")
 DEST = "org.freedesktop.Notifications"
 PATH = "/org/freedesktop/Notifications"
 
@@ -39,7 +41,7 @@ def load_id():
 
 def save_id(n):
     try:
-        os.makedirs(CACHE_DIR, exist_ok=True)
+        os.makedirs(os.path.dirname(ID_FILE), exist_ok=True)
         with open(ID_FILE, "w", encoding="utf-8") as f:
             f.write(str(int(n)))
     except OSError:

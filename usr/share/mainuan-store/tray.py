@@ -121,6 +121,9 @@ def run_tray(backend, items):
             self.app = app
             self.backend = backend
             self.checking = False
+            # id da notificação criada por esta ligação: o Plasma fecha as notificações de uma
+            # bandeja que terminou, por isso só esta pode ser substituída
+            self.nid = 0
             self.tray = QSystemTrayIcon()
             self.tray.activated.connect(self.on_activated)
             self.tray.messageClicked.connect(open_store)
@@ -193,16 +196,17 @@ def run_tray(backend, items):
             """Mostra (ou substitui) a notificação pela ligação de self.bus. Devolve o id ou 0."""
             try:
                 server = self.bus.get_object(notifier.DEST, notifier.PATH, introspect=False)
-                nid = int(server.Notify("Mainuan Store", notifier.load_id(), "mainuan-store", title, body,
+                nid = int(server.Notify("Mainuan Store", self.nid, "mainuan-store", title, body,
                                         ["default", tr("tray_open")], {"desktop-entry": "mainuan-store"}, 0,
                                         dbus_interface=notifier.DEST, signature="susssasa{sv}i", timeout=8))
             except dbus.DBusException:
                 return 0
             notifier.save_id(nid)
+            self.nid = nid
             return nid
 
         def on_action(self, nid, action):
-            if action == "default" and nid == notifier.load_id():
+            if action == "default" and nid == self.nid:
                 open_store()
 
         def on_activated(self, reason):
