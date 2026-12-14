@@ -4,6 +4,18 @@ Todas as alterações relevantes deste projeto são registadas neste ficheiro.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/).
 
+## [0.10.2] - 2026-12-14
+
+### Alterado
+- A janela aberta deixa de consultar o tema a cada 3 segundos, o idioma a cada 5 e a cor de destaque a cada 15: o tema segue os sinais do Qt, e a cor do ícone, as alterações ao `kdeglobals` do KDE, ao dconf do GNOME e ao ficheiro `~/.config/mainuan-store/icon-color`.
+- O idioma é o da sessão, lido ao abrir a janela. A consulta a cada 5 segundos nunca o mudava: as variáveis `LANG`/`LANGUAGE` da sessão têm prioridade e não mudam com a janela aberta.
+- O identificador da notificação de atualizações passa a viver na sessão (`$XDG_RUNTIME_DIR`): os identificadores recomeçam em cada sessão, e um antigo podia fechar a notificação de outro programa.
+- A bandeja só substitui a notificação que ela própria criou.
+
+### Corrigido
+- Já não aparece no registo um aviso do QML por cada app sem ícone: a loja mostra a inicial sem pedir ao fornecedor o ícone em falta.
+- Versão 0.10.2.
+
 ## [0.10.1] - 2026-12-14
 
 ### Corrigido

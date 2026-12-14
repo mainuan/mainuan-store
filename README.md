@@ -4,7 +4,7 @@
 
 # MAINUAN STORE
 
-![Versão](https://img.shields.io/badge/versão-0.10.1-0fb5c4)
+![Versão](https://img.shields.io/badge/versão-0.10.2-0fb5c4)
 ![Licença](https://img.shields.io/badge/licença-GPL--3.0--or--later-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-lightgrey)
 ![Idiomas](https://img.shields.io/badge/idiomas-PT%20%7C%20BR%20%7C%20EN%20%7C%20FR%20%7C%20ES-0fb5c4)
@@ -77,7 +77,7 @@ Aplicações exclusivas, instaladas e atualizadas a partir das *releases* do Git
 Descarrega o ficheiro `.deb` mais recente na página de [Releases](../../releases) e instala:
 
 ```bash
-sudo apt install ./mainuan-store_0.10.1_all.deb
+sudo apt install ./mainuan-store_0.10.2_all.deb
 ```
 
 Depois abre **Mainuan Store** no menu de aplicações, ou executa no terminal:
@@ -94,7 +94,7 @@ cd mainuan-store
 stage=$(mktemp -d)
 cp -a DEBIAN etc usr "$stage"/
 find "$stage" -name __pycache__ -prune -exec rm -rf {} +
-dpkg-deb --root-owner-group --build "$stage" mainuan-store_0.10.1_all.deb
+dpkg-deb --root-owner-group --build "$stage" mainuan-store_0.10.2_all.deb
 rm -rf "$stage"
 ```
 
@@ -132,6 +132,18 @@ Distribuído sob a licença **GPL-3.0 ou posterior**. Vê o ficheiro [LICENSE](L
 ## Autor
 
 **David Caixinha** — tugatechlabDC
+
+## [0.10.2] - 2026-12-14
+
+### Alterado
+- A janela aberta deixa de consultar o tema a cada 3 segundos, o idioma a cada 5 e a cor de destaque a cada 15: o tema segue os sinais do Qt, e a cor do ícone, as alterações ao `kdeglobals` do KDE, ao dconf do GNOME e ao ficheiro `~/.config/mainuan-store/icon-color`.
+- O idioma é o da sessão, lido ao abrir a janela. A consulta a cada 5 segundos nunca o mudava: as variáveis `LANG`/`LANGUAGE` da sessão têm prioridade e não mudam com a janela aberta.
+- O identificador da notificação de atualizações passa a viver na sessão (`$XDG_RUNTIME_DIR`): os identificadores recomeçam em cada sessão, e um antigo podia fechar a notificação de outro programa.
+- A bandeja só substitui a notificação que ela própria criou.
+
+### Corrigido
+- Já não aparece no registo um aviso do QML por cada app sem ícone: a loja mostra a inicial sem pedir ao fornecedor o ícone em falta.
+- Versão 0.10.2.
 
 ## [0.10.1] - 2026-12-14
 

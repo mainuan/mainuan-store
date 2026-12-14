@@ -21,7 +21,7 @@ import notifier
 import rootd
 from strings import EN, STRINGS
 
-APP_VERSION = "0.10.1"
+APP_VERSION = "0.10.2"
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE, "data")
 DEB_DIR = os.path.join(BASE, "debs")
