@@ -1,0 +1,9 @@
+[Unit]
+Description=Mainuan Store update check
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=3h
+RandomizedDelaySec=5min
+

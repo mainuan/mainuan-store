@@ -1,0 +1,16 @@
+// Mainuan Store: o helper de tarefas de fundo (helper.py) corre como administrador sem pedir
+// palavra-passe aos administradores (grupos sudo/admin/wheel) com sessão local ativa. Só faz tarefas
+// sem risco: atualizar as listas do APT e os metadados Flatpak, escolher o repositório mais rápido,
+// gerir a pasta /appimage, firmware e fontes. NÃO instala, remove nem atualiza aplicações.
+//
+// Instalar, remover e atualizar aplicações (APT, Flatpak e DEB) usa outro programa,
+// /usr/share/mainuan-store/helper-auth.py, que não está nesta regra: o pkexec pede sempre a
+// palavra-passe de administrador (uma só vez por lote de apps escolhidas de uma vez).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/share/mainuan-store/helper.py" &&
+        subject.local && subject.active &&
+        (subject.isInGroup("sudo") || subject.isInGroup("admin") || subject.isInGroup("wheel"))) {
+        return polkit.Result.YES;
+    }
+});
