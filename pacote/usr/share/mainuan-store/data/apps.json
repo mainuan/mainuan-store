@@ -1,0 +1,224 @@
+[
+  {
+    "name": "Mainuan Kernel Installer",
+    "package": "mainuan-kernel-installer",
+    "repo": "mainuan/mainuan-kernel-installer",
+    "category": "system",
+    "icon": "mainuan-kernel-installer.png",
+    "iconName": "mainuan-kernel-installer",
+    "summary": {
+      "en": "Install and manage Linux kernels in a few clicks.",
+      "pt": "Instala e gere kernels Linux em poucos cliques."
+    },
+    "description": {
+      "en": "Mainuan Kernel Installer lets you choose, install and remove Linux kernels from a simple graphical interface, built for Mainuan.",
+      "pt": "O Mainuan Kernel Installer permite escolher, instalar e remover kernels Linux através de uma interface gráfica simples, feita para a Mainuan."
+    },
+    "screenshots_dir": "screenshots"
+  },
+  {
+    "name": "Mainuan Otimizador",
+    "package": "mainuan-otimizador",
+    "repo": "mainuan/mainuan-otimizador",
+    "category": "system",
+    "icon": "mainuan-otimizador.png",
+    "iconName": "mainuan-otimizador",
+    "summary": {
+      "en": "Optimize and clean your Mainuan system.",
+      "pt": "Otimiza e limpa o teu sistema Mainuan."
+    },
+    "description": {
+      "en": "Mainuan Otimizador gathers system optimization and cleanup tools in a single, easy-to-use application.",
+      "pt": "O Mainuan Otimizador reúne ferramentas de otimização e limpeza do sistema numa única aplicação fácil de usar."
+    },
+    "screenshots": [
+      "mainuan-otimizador-1.png",
+      "mainuan-otimizador-2.png"
+    ]
+  },
+  {
+    "name": "Mainuan Webapp Manager",
+    "package": "mainuan-webapp-manager",
+    "repo": "mainuan/mainuan-webapp-manager",
+    "category": "internet",
+    "icon": "mainuan-webapp-manager.png",
+    "iconName": "mainuan-webapp-manager",
+    "summary": {
+      "en": "Turn websites into desktop apps.",
+      "pt": "Transforma sites em aplicações de ambiente de trabalho."
+    },
+    "description": {
+      "en": "Mainuan Webapp Manager creates and manages web applications that open in their own window and appear in the start menu.",
+      "pt": "O Mainuan Webapp Manager cria e gere aplicações web que abrem na sua própria janela e aparecem no menu iniciar."
+    }
+  },
+  {
+    "name": "Mainuan AppImage Manager",
+    "package": "mainuan-appimage-manager",
+    "repo": "mainuan/mainuan-appimage-manager",
+    "category": "system",
+    "icon": "mainuan-appimage-manager.png",
+    "iconName": "mainuan-appimage-manager",
+    "summary": {
+      "en": "Manage and integrate AppImage applications.",
+      "pt": "Gere e integra aplicações AppImage."
+    },
+    "description": {
+      "en": "Mainuan AppImage Manager adds AppImage files to the start menu, manages their properties and checks for updates.",
+      "pt": "O Mainuan AppImage Manager adiciona ficheiros AppImage ao menu iniciar, gere as suas propriedades e procura atualizações."
+    }
+  },
+  {
+    "name": "Mainuan GRUB Editor",
+    "package": "mainuan-grub-editor",
+    "repo": "mainuan/mainuan-grub-editor",
+    "category": "system",
+    "icon": "mainuan-grub-editor.png",
+    "iconName": "mainuan-grub-editor",
+    "summary": {
+      "en": "Choose and customize the GRUB boot menu graphically.",
+      "pt": "Escolhe e personaliza o menu de arranque GRUB graficamente."
+    },
+    "description": {
+      "en": "Mainuan GRUB Editor lets you choose between your system GRUB and the GRUB MAINUAN 1 and 2 themes, and customize the GRUB boot loader (general settings, boot entries, timeout and appearance) without editing configuration files.",
+      "pt": "O Mainuan GRUB Editor permite escolher entre o GRUB do sistema e os temas GRUB MAINUAN 1 e 2, e personalizar o carregador de arranque GRUB (configuração geral, entradas de arranque, tempo de espera e aparência) sem editar ficheiros de configuração."
+    },
+    "screenshots": [
+      "mainuan-grub-editor-principal.png"
+    ]
+  },
+  {
+    "name": "Mainuan Audio Player",
+    "package": "mainuan-audio-player",
+    "repo": "mainuan/mainuan-audio-player",
+    "category": "media",
+    "icon": "mainuan-audio-player.png",
+    "iconName": "mainuan-audio-player",
+    "summary": {
+      "en": "Simple and elegant music player.",
+      "pt": "Leitor de música simples e elegante."
+    },
+    "description": {
+      "en": "Mainuan Audio Player is a music player with the Mainuan look, focused on simplicity and sound quality.",
+      "pt": "O Mainuan Audio Player é um leitor de música com o aspeto Mainuan, focado na simplicidade e na qualidade de som."
+    }
+  },
+  {
+    "name": "Mainuan Video Player",
+    "package": "mainuan-video-player",
+    "repo": "mainuan/mainuan-video-player",
+    "category": "media",
+    "icon": "mainuan-video-player.png",
+    "iconName": "mainuan-video-player",
+    "summary": {
+      "en": "Video player based on mpv.",
+      "pt": "Leitor de vídeo baseado no mpv."
+    },
+    "description": {
+      "en": "Mainuan Video Player plays any video format with the power of mpv and a clean interface in the Mainuan style.",
+      "pt": "O Mainuan Video Player reproduz qualquer formato de vídeo com a potência do mpv e uma interface limpa no estilo Mainuan."
+    }
+  },
+  {
+    "name": "Mainuan Gerenciador Tarefas",
+    "package": "mainuan-gerenciador-tarefas",
+    "aliases": [
+      "mainuan-gerenciador"
+    ],
+    "repo": "mainuan/mainuan-gerenciador",
+    "category": "system",
+    "icon": "mainuan-gerenciador-tarefas.png",
+    "iconName": "mainuan-gerenciador-tarefas",
+    "summary": {
+      "en": "Monitor processes and system resources.",
+      "pt": "Monitoriza processos e recursos do sistema."
+    },
+    "description": {
+      "en": "Mainuan Task Manager lets you see running processes, CPU, memory and disk usage, and end unresponsive apps, from a simple graphical interface built for Mainuan.",
+      "pt": "O Mainuan Gerenciador Tarefas permite ver os processos em execução, o uso do processador, da memória e do disco, e terminar aplicações que não respondem, numa interface gráfica simples feita para a Mainuan."
+    },
+    "screenshots_dir": "screenshots"
+  },
+  {
+    "name": "Mainuan Limpeza",
+    "package": "mainuan-limpeza",
+    "repo": "mainuan/mainuan-limpeza",
+    "category": "system",
+    "icon": "mainuan-limpeza.png",
+    "iconName": "mainuan-limpeza",
+    "summary": {
+      "en": "Clean junk files and free up disk space.",
+      "pt": "Limpa ficheiros desnecessários e liberta espaço no disco."
+    },
+    "description": {
+      "en": "Mainuan Cleaner removes caches, temporary files and other leftovers to free up disk space, from a simple graphical interface built for Mainuan.",
+      "pt": "A Mainuan Limpeza remove caches, ficheiros temporários e outros restos para libertar espaço no disco, numa interface gráfica simples feita para a Mainuan."
+    },
+    "screenshots": [
+      "mainuan-limpeza-1.png",
+      "mainuan-limpeza-2.png"
+    ]
+  },
+  {
+    "name": "Mainuan Aparência",
+    "package": "mainuan-aparencia",
+    "repo": "mainuan/mainuan-aparencia",
+    "category": "plasma",
+    "icon": "mainuan-aparencia.png",
+    "iconName": "mainuan-aparencia",
+    "summary": {
+      "en": "Theme, accent colour, visual style, desktop layouts and wallpapers.",
+      "pt": "Tema, cor de destaque, estilo visual, layouts do ambiente de trabalho e wallpapers."
+    },
+    "description": {
+      "en": "Mainuan Aparência customizes KDE Plasma in one place: light or dark system theme (with the matching Mainuan wallpaper), accent colour, visual style (blurred, glassy or solid) and nine desktop layouts, including macOS and Windows 11 styles. It also gathers global themes, colours, application and Plasma styles, window decorations, sounds, icons, cursors, effects, start-up and login screens (SDDM).",
+      "pt": "O Mainuan Aparência personaliza o KDE Plasma num só lugar: tema do sistema claro ou escuro (com o wallpaper Mainuan a condizer), cor de destaque, estilo visual (desfocado, vítreo ou sólido) e nove layouts do ambiente de trabalho, incluindo os estilos macOS e Windows 11. Reúne ainda temas globais, cores, estilo das aplicações e do Plasma, decorações, sons, ícones, cursores, efeitos, ecrã de arranque e ecrã de autenticação (SDDM)."
+    },
+    "file": "mainuan-aparencia_2.0.0_all.deb",
+    "screenshots": [
+      "mainuan-aparencia-1.png",
+      "mainuan-aparencia-2.png"
+    ]
+  },
+  {
+    "name": "Mainuan Drivers",
+    "package": "mainuan-drivers",
+    "repo": "mainuan/mainuan-drivers",
+    "category": "system",
+    "icon": "mainuan-drivers.png",
+    "iconName": "mainuan-drivers",
+    "file": "mainuan-drivers_1.1.1_all.deb",
+    "summary": {
+      "en": "Detect your hardware and install the right drivers.",
+      "pt": "Deteta o hardware e instala os drivers certos."
+    },
+    "description": {
+      "en": "Mainuan Drivers shows a summary of your computer (processor, RAM, storage and network), detects graphics, Wi-Fi and audio devices and installs the recommended drivers: NVIDIA, AMD, Intel, Wi-Fi and Bluetooth, printers, scanners, graphics tablets, 2-in-1 laptops, capture cards and gaming peripherals. It also finds unnecessary software installed without matching hardware so you can remove it.",
+      "pt": "O Mainuan Drivers mostra o resumo do computador (processador, memória RAM, armazenamento e rede), deteta a placa gráfica, o Wi-Fi e o áudio e instala os drivers recomendados: NVIDIA, AMD, Intel, Wi-Fi e Bluetooth, impressoras, scanners, tablets gráficos, portáteis 2 em 1, placas de captura e periféricos gaming. Encontra também software desnecessário instalado sem o hardware correspondente, para o poder remover."
+    },
+    "screenshots": [
+      "mainuan-drivers-1.png",
+      "mainuan-drivers-2.png"
+    ]
+  },
+  {
+    "name": "Mainuan APPS WIN",
+    "package": "mainuan-apps-win",
+    "repo": "mainuan/mainuan-apps-win",
+    "category": "system",
+    "icon": "mainuan-apps-win.png",
+    "iconName": "org.mainuan.appswin",
+    "file": "mainuan-apps-win_1.7.0_all.deb",
+    "summary": {
+      "en": "Install and manage Windows apps (EXE/MSI) with WINE.",
+      "pt": "Instala e gere apps Windows (EXE/MSI) com o WINE."
+    },
+    "description": {
+      "en": "Mainuan APPS WIN installs Windows programs on Linux through WINE: just click '+' or drop an .exe or .msi file. It shows a progress bar, installs winetricks dependencies automatically (.NET, Visual C++), adds the apps to the start menu and uninstalls them. Games get DXVK / VKD3D or Proton-GE (umu-launcher). Apps are kept in the protected /APPS WINDOWS folder.",
+      "pt": "O Mainuan APPS WIN instala programas Windows no Linux através do WINE: basta clicar em '+' ou largar um ficheiro .exe ou .msi. Mostra uma barra de progresso, instala sozinho as dependências do winetricks (.NET, Visual C++), adiciona as apps ao menu iniciar e permite desinstalá-las. Os jogos usam DXVK / VKD3D ou Proton-GE (umu-launcher). As apps ficam guardadas na pasta protegida /APPS WINDOWS."
+    },
+    "screenshots": [
+      "mainuan-apps-win-1.png"
+    ]
+  }
+]
