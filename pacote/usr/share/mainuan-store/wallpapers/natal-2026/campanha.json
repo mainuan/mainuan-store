@@ -1,0 +1,20 @@
+{
+  "id": "natal-2026",
+  "nome": {
+    "pt_PT": "Mainuan Natal 2026",
+    "pt_BR": "Mainuan Natal 2026",
+    "en": "Mainuan Christmas 2026",
+    "fr": "Mainuan Noël 2026",
+    "es": "Mainuan Navidad 2026"
+  },
+  "inicio": null,
+  "fim": "2027-01-06T23:59:59",
+  "wallpapers": {
+    "pt_PT": "Mainuan-Natal-Arvore-4K-pt-PT.jpg",
+    "pt_BR": "Mainuan-Natal-Arvore-4K-pt-BR.jpg",
+    "en": "Mainuan-Natal-Arvore-4K-en.jpg",
+    "fr": "Mainuan-Natal-Arvore-4K-fr.jpg",
+    "es": "Mainuan-Natal-Arvore-4K-es.jpg"
+  },
+  "idioma_por_defeito": "en"
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Mainuan Store update check (1 minute after login, then every 3 hours)
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=3h
+AccuracySec=10s

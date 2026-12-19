@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true
+    command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+    # Pasta protegida das AppImages (raiz do disco): dono root; so a Mainuan Store a altera.
+    mkdir -p /appimage
+    chown root:root /appimage
+    chmod 755 /appimage
+    # Se ja ha AppImages configuradas, reaplica a protecao (imutavel + dono root)
+    /usr/bin/python3 /usr/share/mainuan-store/helper.py appimage sync >/dev/null 2>&1 || true
+    # Utilizadores com sessão aberta: recarrega os serviços da loja e aplica já a campanha de
+    # wallpapers ativa (o resto acontece no próximo início de sessão). Nunca bloqueia a instalação.
+    if command -v loginctl >/dev/null 2>&1; then
+        for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}'); do
+            [ "$uid" -ge 1000 ] 2>/dev/null || continue
+            user=$(id -nu "$uid" 2>/dev/null) || continue
+            timeout 15 systemctl --user -M "$user@" daemon-reload >/dev/null 2>&1 || true
+            timeout 15 systemctl --user -M "$user@" restart mainuan-store-updates.timer >/dev/null 2>&1 || true
+            timeout 15 systemctl --user -M "$user@" start mainuan-store-wallpaper.timer >/dev/null 2>&1 || true
+            timeout 15 systemctl --user -M "$user@" start --no-block mainuan-store-wallpaper.service >/dev/null 2>&1 || true
+        done
+    fi
+fi
+exit 0

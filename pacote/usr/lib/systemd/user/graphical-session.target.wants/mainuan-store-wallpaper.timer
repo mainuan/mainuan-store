@@ -1,0 +1,9 @@
+[Unit]
+Description=Mainuan Store wallpaper campaigns (start, hourly and at midnight)
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=30s
+OnUnitActiveSec=1h
+OnCalendar=*-*-* 00:00:05
+AccuracySec=5s

@@ -1,0 +1,10 @@
+[Unit]
+Description=Mainuan Store wallpaper campaigns
+PartOf=graphical-session.target
+After=graphical-session.target plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/share/mainuan-store/wallpaper_campaign.py
+Slice=background.slice
+TimeoutStartSec=5min
