@@ -4,7 +4,7 @@
 
 # Mainuan Store
 
-![Versão](https://img.shields.io/badge/versão-1.0.0-0fb5c4)
+![Versão](https://img.shields.io/badge/versão-1.1.0-0fb5c4)
 ![Licença](https://img.shields.io/badge/licença-GPL--3.0--or--later-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-lightgrey)
 ![Idiomas](https://img.shields.io/badge/idiomas-PT%20%7C%20BR%20%7C%20EN%20%7C%20FR%20%7C%20ES-0fb5c4)
